@@ -77,6 +77,10 @@ The patterns were generated procedurally for this module (`tools/generate_textur
 
 Open an issue at <https://github.com/tylerzmcgrew/tile-combiner/issues>. Please include your Foundry version, the list of active modules, and any errors from the browser console (F12).
 
+## AI assistance
+
+This module was written with AI assistance (Claude, by Anthropic). The author describes what it should do, tests it in Foundry and maintains it.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
