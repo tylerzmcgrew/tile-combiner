@@ -1,0 +1,40 @@
+# Builds tile-combiner.zip and module.json when a release is published
+name: Release Module
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stamp version and URLs into module.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          VERSION="${TAG#v}"
+          jq --arg v "$VERSION" \
+             --arg manifest "https://github.com/${REPO}/releases/latest/download/module.json" \
+             --arg download "https://github.com/${REPO}/releases/download/${TAG}/tile-combiner.zip" \
+             '.version = $v | .manifest = $manifest | .download = $download' \
+             module.json > module.tmp.json
+          mv module.tmp.json module.json
+          cat module.json
+
+      - name: Build tile-combiner.zip
+        run: zip -r tile-combiner.zip module.json scripts assets README.md LICENSE CHANGELOG.md
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.json
+            tile-combiner.zip
