@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Fixed for Foundry 14, which keeps a tile's position at its centre: **Combine Selected Tiles** cut the tiles off and made the combined tile the wrong size, and combined tiles and tiles made from drawings were placed off by half their size. They now line up with what they were made from.
+- Fixed: a rotated tile was cut off at its corners when combined.
+- Fixed: a polygon or freehand drawing turned into a tiny tile (Foundry 14 keeps only its points, not its size).
+- Tiles with the same sort are stacked in the combined image in the order the canvas draws them.
+- Tested on Foundry 14.371.
+
 ## 1.1.0
 
 - New **Combine Selected Tiles** button in the Tiles controls, styled like the other tools.

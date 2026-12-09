@@ -168,6 +168,51 @@ function getLoadTexture() {
   return foundry.canvas?.loadTexture ?? globalThis.loadTexture;
 }
 
+/**
+ * Foundry 14 keeps a tile's x and y at its centre; earlier versions at its top-left corner. Ask a tile on the canvas
+ * which (its bounds are where it is really drawn); with none to ask, go by the version.
+ */
+function tileXYIsCentre() {
+  for (const t of canvas.tiles?.placeables ?? []) {
+    const b = t.bounds, d = t.document;
+    if (!b?.width || !d.width) continue;
+    return Math.abs(b.x + b.width / 2 - d.x) < Math.abs(b.x - d.x);
+  }
+  return (game.release?.generation ?? 13) >= 14;
+}
+
+/** The x and y to give a new tile whose top-left corner is (left, top). */
+function tileXY(left, top, width, height) {
+  return tileXYIsCentre() ? { x: left + width / 2, y: top + height / 2 } : { x: left, y: top };
+}
+
+/** A tile's centre in scene pixels, wherever its x and y are kept. */
+function tileCentre(tile) {
+  const d = tile.document;
+  return tileXYIsCentre() ? { x: d.x, y: d.y } : { x: d.x + d.width / 2, y: d.y + d.height / 2 };
+}
+
+/** The box round a tile as drawn (turned with its rotation), in scene pixels. */
+function tileBox(tile) {
+  const d = tile.document, c = tileCentre(tile), rad = (d.rotation || 0) * (Math.PI / 180), cos = Math.cos(rad), sin = Math.sin(rad);
+  const xs = [], ys = [];
+  for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    const px = dx * d.width / 2, py = dy * d.height / 2;
+    xs.push(c.x + px * cos - py * sin); ys.push(c.y + px * sin + py * cos);
+  }
+  return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) };
+}
+
+/** A drawing's width and height: from its shape, or (a polygon or freehand line, which has only points) from its points. */
+function drawingSize(doc) {
+  let w = doc.shape?.width ?? 0, h = doc.shape?.height ?? 0;
+  const pts = doc.shape?.points ?? [];
+  if ((!w || !h) && pts.length >= 2) {
+    for (let i = 0; i + 1 < pts.length; i += 2) { w = Math.max(w, pts[i]); h = Math.max(h, pts[i + 1]); }
+  }
+  return { w, h };
+}
+
 function getScale() {
   return Number(game.settings.get(MODULE_ID, "resolutionScale")) || 1;
 }
@@ -215,7 +260,8 @@ async function renderTileFallback(tile, renderTexture, matrix, clear) {
   sprite.anchor.set(0.5, 0.5);
   sprite.width = doc.width;
   sprite.height = doc.height;
-  sprite.position.set(doc.x + doc.width / 2, doc.y + doc.height / 2);
+  const centre = tileCentre(tile);
+  sprite.position.set(centre.x, centre.y);
   sprite.rotation = (doc.rotation || 0) * (Math.PI / 180);
   sprite.alpha = doc.alpha ?? 1;
   if (tile.mesh?.filters?.length) sprite.filters = [...tile.mesh.filters];
@@ -367,11 +413,11 @@ async function combineSelectedTiles() {
     let maxX = -Infinity, maxY = -Infinity;
 
     for (const tile of selectedTiles) {
-      const doc = tile.document;
-      minX = Math.min(minX, doc.x);
-      minY = Math.min(minY, doc.y);
-      maxX = Math.max(maxX, doc.x + doc.width);
-      maxY = Math.max(maxY, doc.y + doc.height);
+      const b = tileBox(tile); // (where it is really drawn, rotation included)
+      minX = Math.min(minX, b.minX);
+      minY = Math.min(minY, b.minY);
+      maxX = Math.max(maxX, b.maxX);
+      maxY = Math.max(maxY, b.maxY);
     }
 
     // Expand by the largest filter padding so filter effects aren't clipped at the edges
@@ -398,7 +444,10 @@ async function combineSelectedTiles() {
       if (a.document.elevation !== b.document.elevation) {
         return a.document.elevation - b.document.elevation;
       }
-      return a.document.sort - b.document.sort;
+      if (a.document.sort !== b.document.sort) return a.document.sort - b.document.sort;
+      // (the same sort: in the order the canvas draws them)
+      const kids = a.mesh?.parent?.children ?? [];
+      return kids.indexOf(a.mesh) - kids.indexOf(b.mesh);
     });
 
     // 3. Render each live mesh into one texture, translated only (no rescaling)
@@ -454,8 +503,7 @@ async function combineSelectedTiles() {
 
     const [created] = await canvas.scene.createEmbeddedDocuments("Tile", [{
       texture: { src: imageUrl },
-      x: finalX,
-      y: finalY,
+      ...tileXY(finalX, finalY, finalWidth, finalHeight),
       width: finalWidth,
       height: finalHeight,
       elevation,
@@ -510,8 +558,7 @@ function isCanvasBlank(sourceCanvas) {
  * Used as a fallback when rendering the live drawing produces an empty image.
  */
 async function buildDrawingFromDocument(doc) {
-  const w = doc.shape?.width ?? 0;
-  const h = doc.shape?.height ?? 0;
+  const { w, h } = drawingSize(doc);
   const container = new PIXI.Container();
   const g = new PIXI.Graphics();
 
@@ -618,8 +665,7 @@ async function bakeDrawing(drawing, baseWidth, baseHeight, matrix, scale) {
 
 /** Rotated bounding box (with stroke padding) of a drawing in scene coordinates. */
 function getDrawingBounds(doc) {
-  const w = doc.shape?.width ?? 0;
-  const h = doc.shape?.height ?? 0;
+  const { w, h } = drawingSize(doc);
   const cx = doc.x + w / 2;
   const cy = doc.y + h / 2;
   const rad = (doc.rotation || 0) * (Math.PI / 180);
@@ -699,8 +745,7 @@ async function bakeDrawingGroupToTile(group, { scale, doAutoTrim, keepOriginal }
   const highest = sorted[sorted.length - 1].document;
   const [created] = await canvas.scene.createEmbeddedDocuments("Tile", [{
     texture: { src: imageUrl },
-    x: finalX,
-    y: finalY,
+    ...tileXY(finalX, finalY, finalWidth, finalHeight),
     width: finalWidth,
     height: finalHeight,
     elevation: keepOriginal ? (highest.elevation ?? 0) : (lowest.elevation ?? 0),
