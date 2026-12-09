@@ -75,6 +75,10 @@ The patterns were generated procedurally for this module (`tools/generate_textur
 - Filter padding can make the merged tile a little larger than the original footprint. Turn on Automatic Padding Trim to crop it.
 - Large scenes at 2.0x can use a lot of memory. If it fails, try 1.0x.
 
+## Translations
+
+All the text is in [`lang/en.json`](lang/en.json). To translate Tile Combiner, copy that file (for example to `lang/de.json`), translate the text on the right of each line (keep the words in `{braces}` as they are), and open a pull request or an issue with the file. It will be added to `module.json`.
+
 ## Support
 
 Open an issue at <https://github.com/tylerzmcgrew/tile-combiner/issues>. Please include your Foundry version, the list of active modules, and any errors from the browser console (F12).

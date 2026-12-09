@@ -1,0 +1,121 @@
+{
+  "TILECOMBINER": {
+    "Settings": {
+      "Scale": {
+        "Name": "Export Resolution Scale",
+        "Hint": "Multiplier for texture resolution (0.5x for performance, 1.0x normal, 2.0x high definition).",
+        "Half": "0.5x (Performance)",
+        "Normal": "1.0x (Standard)",
+        "Double": "2.0x (High Definition)"
+      },
+      "Trim": {
+        "Name": "Automatic Padding Trim",
+        "Hint": "Crop transparent outer margins around combined tiles and converted drawings."
+      },
+      "Combine": {
+        "Name": "Combine Behavior",
+        "Hint": "What happens to the original tiles when you combine them. 'Ask each time' shows a drop-down menu with both options; the other two choices skip the menu and always do that option.",
+        "Delete": "Always combine and delete original tiles",
+        "Keep": "Always combine and keep original tiles"
+      },
+      "Convert": {
+        "Name": "Drawing to Tile Behavior",
+        "Hint": "What happens to the original drawing when you convert it to a tile. 'Ask each time' shows a drop-down menu with both options; the other two choices skip the menu and always do that option.",
+        "Delete": "Always convert and delete original drawing",
+        "Keep": "Always convert and keep original drawing"
+      },
+      "Merge": {
+        "Name": "Multiple Drawings Behavior",
+        "Hint": "What happens when you convert more than one drawing at once. 'Ask each time' adds a drop-down menu to the prompt; the other two choices skip it and always do that option. Has no effect when only one drawing is selected.",
+        "Separate": "Always make one tile per drawing",
+        "Merge": "Always merge all drawings into one tile"
+      },
+      "Ask": "Ask each time (drop-down menu)"
+    },
+    "Tools": {
+      "Combine": "Combine Selected Tiles",
+      "QuickEdit": "Quick Edit Selected Drawings",
+      "Convert": "Convert Selected Drawing to Tile"
+    },
+    "Combine": {
+      "NeedTwo": "Tile Combiner: Please select at least 2 tiles on the canvas to combine.",
+      "When": "When combining",
+      "Delete": "Combine and delete original tiles",
+      "Keep": "Combine and keep original tiles",
+      "Button": "Combine",
+      "Working": "Tile Combiner: Combining {count} tiles...",
+      "DoneKept": "Tile Combiner: Tiles combined. Original tiles were kept.",
+      "DoneDeleted": "Tile Combiner: Tiles combined. Original tiles were deleted.",
+      "Failed": "Tile Combiner: Failed during combination. Check console (F12)."
+    },
+    "Convert": {
+      "NeedOne": "Tile Combiner: Please select at least 1 drawing on the canvas to convert.",
+      "Originals": "Original drawings",
+      "Delete": "Convert and delete original drawings",
+      "Keep": "Convert and keep original drawings",
+      "Result": "Result",
+      "Separate": "One tile per drawing",
+      "Merge": "Merge all drawings into one tile",
+      "TitleMany": "Convert Selected Drawings to Tiles",
+      "Button": "Convert",
+      "Merging": "Tile Combiner: Merging {count} drawings into one tile...",
+      "Working": "Tile Combiner: Converting {count} drawing(s) to tiles...",
+      "Kept": "Originals were kept.",
+      "Deleted": "Originals were deleted.",
+      "Failed": "Tile Combiner: Failed to convert drawing. Check console (F12).",
+      "SomeFailed": "Tile Combiner: Created {count} tile(s); {failed} failed. Check console (F12).",
+      "DoneMerged": "Tile Combiner: Merged {count} drawings into one tile. {kept}",
+      "Done": "Tile Combiner: Converted {count} drawing(s) to tiles. {kept}"
+    },
+    "Pattern": {
+      "Grass": "Grass",
+      "Sand": "Sand",
+      "Dirt": "Dirt",
+      "Mud": "Mud",
+      "Snow": "Snow",
+      "Rock": "Rock",
+      "Rubble": "Rubble",
+      "Gravel": "Gravel",
+      "Cobblestone": "Cobblestone",
+      "CrackedEarth": "Cracked Earth",
+      "WoodPlanks": "Wood Planks",
+      "Water": "Water",
+      "Lava": "Lava"
+    },
+    "QE": {
+      "Lines": "Lines",
+      "RemoveLines": "Remove lines",
+      "SetLine": "Set line...",
+      "Line": "Line",
+      "Width": "Width",
+      "Fill": "Fill",
+      "NoFill": "No fill",
+      "Solid": "Solid color",
+      "Pattern": "Pattern",
+      "Opacity": "Opacity",
+      "Color": "Color",
+      "CustomImage": "Custom image",
+      "CustomPlaceholder": "Optional: path to your own image",
+      "Browse": "Browse files",
+      "Tint": "Tint",
+      "TintTitle": "White = no tint",
+      "TintHint": "White keeps the pattern's own colors.",
+      "Text": "Text",
+      "RemoveText": "Remove text",
+      "SetText": "Set text...",
+      "Label": "Label",
+      "Font": "Font",
+      "FontSize": "Font size",
+      "TextColor": "Text color",
+      "Apply": "Apply",
+      "Cancel": "Cancel",
+      "NoChange": "No change",
+      "Title": "Quick Edit Drawing",
+      "TitleMany": "Quick Edit {count} Drawings",
+      "NeedOne": "Tile Combiner: Please select at least 1 drawing on the canvas to edit.",
+      "Nothing": "Tile Combiner: Nothing to change.",
+      "Done": "Tile Combiner: Updated {count} drawing(s).",
+      "Failed": "Tile Combiner: Could not update drawings. Check console (F12)."
+    }
+  }
+}

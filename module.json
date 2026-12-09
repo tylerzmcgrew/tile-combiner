@@ -30,5 +30,12 @@
   "download": "https://github.com/tylerzmcgrew/tile-combiner/releases/download/v1.1.1/tile-combiner.zip",
   "bugs": "https://github.com/tylerzmcgrew/tile-combiner/issues",
   "changelog": "https://github.com/tylerzmcgrew/tile-combiner/blob/main/CHANGELOG.md",
-  "license": "https://github.com/tylerzmcgrew/tile-combiner/blob/main/LICENSE"
+  "license": "https://github.com/tylerzmcgrew/tile-combiner/blob/main/LICENSE",
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ]
 }

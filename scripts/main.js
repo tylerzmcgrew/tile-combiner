@@ -1,5 +1,8 @@
 const MODULE_ID = "tile-combiner";
 
+/** Text from the language file (lang/en.json and others), with {name} filled in from data. */
+const t = (k, data) => (data ? game.i18n.format(`TILECOMBINER.${k}`, data) : game.i18n.localize(`TILECOMBINER.${k}`));
+
 /* ------------------------------------------------------------------ */
 /*  Settings                                                           */
 /* ------------------------------------------------------------------ */
@@ -8,22 +11,22 @@ Hooks.once("init", () => {
   console.log("Tile Combiner v1.1.1 | Initializing");
 
   game.settings.register(MODULE_ID, "resolutionScale", {
-    name: "Export Resolution Scale",
-    hint: "Multiplier for texture resolution (0.5x for performance, 1.0x normal, 2.0x high definition).",
+    name: "TILECOMBINER.Settings.Scale.Name",
+    hint: "TILECOMBINER.Settings.Scale.Hint",
     scope: "world",
     config: true,
     type: Number,
     default: 1.0,
     choices: {
-      0.5: "0.5x (Performance)",
-      1.0: "1.0x (Standard)",
-      2.0: "2.0x (High Definition)"
+      0.5: "TILECOMBINER.Settings.Scale.Half",
+      1.0: "TILECOMBINER.Settings.Scale.Normal",
+      2.0: "TILECOMBINER.Settings.Scale.Double"
     }
   });
 
   game.settings.register(MODULE_ID, "autoTrim", {
-    name: "Automatic Padding Trim",
-    hint: "Crop transparent outer margins around combined tiles and converted drawings.",
+    name: "TILECOMBINER.Settings.Trim.Name",
+    hint: "TILECOMBINER.Settings.Trim.Hint",
     scope: "world",
     config: true,
     type: Boolean,
@@ -31,44 +34,44 @@ Hooks.once("init", () => {
   });
 
   game.settings.register(MODULE_ID, "combineMode", {
-    name: "Combine Behavior",
-    hint: "What happens to the original tiles when you combine them. 'Ask each time' shows a drop-down menu with both options; the other two choices skip the menu and always do that option.",
+    name: "TILECOMBINER.Settings.Combine.Name",
+    hint: "TILECOMBINER.Settings.Combine.Hint",
     scope: "world",
     config: true,
     type: String,
     default: "ask",
     choices: {
-      ask: "Ask each time (drop-down menu)",
-      delete: "Always combine and delete original tiles",
-      keep: "Always combine and keep original tiles"
+      ask: "TILECOMBINER.Settings.Ask",
+      delete: "TILECOMBINER.Settings.Combine.Delete",
+      keep: "TILECOMBINER.Settings.Combine.Keep"
     }
   });
 
   game.settings.register(MODULE_ID, "drawingConvertMode", {
-    name: "Drawing to Tile Behavior",
-    hint: "What happens to the original drawing when you convert it to a tile. 'Ask each time' shows a drop-down menu with both options; the other two choices skip the menu and always do that option.",
+    name: "TILECOMBINER.Settings.Convert.Name",
+    hint: "TILECOMBINER.Settings.Convert.Hint",
     scope: "world",
     config: true,
     type: String,
     default: "ask",
     choices: {
-      ask: "Ask each time (drop-down menu)",
-      delete: "Always convert and delete original drawing",
-      keep: "Always convert and keep original drawing"
+      ask: "TILECOMBINER.Settings.Ask",
+      delete: "TILECOMBINER.Settings.Convert.Delete",
+      keep: "TILECOMBINER.Settings.Convert.Keep"
     }
   });
 
   game.settings.register(MODULE_ID, "drawingMergeMode", {
-    name: "Multiple Drawings Behavior",
-    hint: "What happens when you convert more than one drawing at once. 'Ask each time' adds a drop-down menu to the prompt; the other two choices skip it and always do that option. Has no effect when only one drawing is selected.",
+    name: "TILECOMBINER.Settings.Merge.Name",
+    hint: "TILECOMBINER.Settings.Merge.Hint",
     scope: "world",
     config: true,
     type: String,
     default: "ask",
     choices: {
-      ask: "Ask each time (drop-down menu)",
-      separate: "Always make one tile per drawing",
-      merge: "Always merge all drawings into one tile"
+      ask: "TILECOMBINER.Settings.Ask",
+      separate: "TILECOMBINER.Settings.Merge.Separate",
+      merge: "TILECOMBINER.Settings.Merge.Merge"
     }
   });
 
@@ -125,7 +128,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
   const combine = guarded(() => combineSelectedTiles());
   addControlTool(controls, "tiles", {
     name: "combine-tiles",
-    title: "Combine Selected Tiles",
+    title: "TILECOMBINER.Tools.Combine",
     icon: "fa-solid fa-object-group",
     visible: true,
     button: true,
@@ -136,7 +139,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
   const quickEdit = guarded(() => quickEditSelectedDrawings());
   addControlTool(controls, "drawings", {
     name: "quick-edit-drawings",
-    title: "Quick Edit Selected Drawings",
+    title: "TILECOMBINER.Tools.QuickEdit",
     icon: "fa-solid fa-paintbrush",
     visible: true,
     button: true,
@@ -147,7 +150,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
   const convert = guarded(() => convertSelectedDrawingsToTiles());
   addControlTool(controls, "drawings", {
     name: "drawing-to-tile",
-    title: "Convert Selected Drawing to Tile",
+    title: "TILECOMBINER.Tools.Convert",
     icon: "fa-solid fa-image",
     visible: true,
     button: true,
@@ -383,7 +386,7 @@ async function combineSelectedTiles() {
   const selectedTiles = canvas.tiles.placeables.filter(t => t.controlled);
 
   if (selectedTiles.length < 2) {
-    ui.notifications.warn("Tile Combiner: Please select at least 2 tiles on the canvas to combine.");
+    ui.notifications.warn(t("Combine.NeedTwo"));
     return;
   }
 
@@ -391,17 +394,17 @@ async function combineSelectedTiles() {
   let mode = game.settings.get(MODULE_ID, "combineMode");
   if (mode === "ask") {
     mode = await promptKeepOrDelete({
-      title: "Combine Selected Tiles",
-      label: "When combining",
-      deleteLabel: "Combine and delete original tiles",
-      keepLabel: "Combine and keep original tiles",
-      okLabel: "Combine"
+      title: t("Tools.Combine"),
+      label: t("Combine.When"),
+      deleteLabel: t("Combine.Delete"),
+      keepLabel: t("Combine.Keep"),
+      okLabel: t("Combine.Button")
     });
     if (!mode) return; // cancelled
   }
   const keepOriginals = mode === "keep";
 
-  ui.notifications.info(`Tile Combiner: Combining ${selectedTiles.length} tiles...`);
+  ui.notifications.info(t("Combine.Working", { count: selectedTiles.length }));
 
   let renderTexture = null;
   try {
@@ -520,12 +523,12 @@ async function combineSelectedTiles() {
     try { created?.object?.control({ releaseOthers: true }); } catch (e) { /* not critical */ }
 
     ui.notifications.info(keepOriginals
-      ? "Tile Combiner: Tiles combined. Original tiles were kept."
-      : "Tile Combiner: Tiles combined. Original tiles were deleted.");
+      ? t("Combine.DoneKept")
+      : t("Combine.DoneDeleted"));
 
   } catch (err) {
     console.error("Tile Combiner Error:", err);
-    ui.notifications.error("Tile Combiner: Failed during combination. Check console (F12).");
+    ui.notifications.error(t("Combine.Failed"));
   } finally {
     if (renderTexture) renderTexture.destroy(true);
   }
@@ -760,7 +763,7 @@ async function convertSelectedDrawingsToTiles() {
   const drawings = canvas.drawings.placeables.filter(d => d.controlled);
 
   if (drawings.length < 1) {
-    ui.notifications.warn("Tile Combiner: Please select at least 1 drawing on the canvas to convert.");
+    ui.notifications.warn(t("Convert.NeedOne"));
     return;
   }
 
@@ -772,21 +775,21 @@ async function convertSelectedDrawingsToTiles() {
   if (mode === "ask") {
     fields.push({
       name: "mode",
-      label: "Original drawings",
-      options: [["delete", "Convert and delete original drawings"], ["keep", "Convert and keep original drawings"]]
+      label: t("Convert.Originals"),
+      options: [["delete", t("Convert.Delete")], ["keep", t("Convert.Keep")]]
     });
   }
   if (mergeMode === "ask") {
     fields.push({
       name: "merge",
-      label: "Result",
-      options: [["separate", "One tile per drawing"], ["merge", "Merge all drawings into one tile"]]
+      label: t("Convert.Result"),
+      options: [["separate", t("Convert.Separate")], ["merge", t("Convert.Merge")]]
     });
   }
   if (fields.length) {
     const answers = await promptChoices({
-      title: drawings.length > 1 ? "Convert Selected Drawings to Tiles" : "Convert Selected Drawing to Tile",
-      okLabel: "Convert",
+      title: drawings.length > 1 ? t("Convert.TitleMany") : t("Tools.Convert"),
+      okLabel: t("Convert.Button"),
       fields
     });
     if (!answers) return; // cancelled
@@ -797,8 +800,8 @@ async function convertSelectedDrawingsToTiles() {
   const merge = mergeMode === "merge" && drawings.length > 1;
 
   ui.notifications.info(merge
-    ? `Tile Combiner: Merging ${drawings.length} drawings into one tile...`
-    : `Tile Combiner: Converting ${drawings.length} drawing(s) to tiles...`);
+    ? t("Convert.Merging", { count: drawings.length })
+    : t("Convert.Working", { count: drawings.length }));
 
   const options = {
     scale: getScale(),
@@ -834,15 +837,15 @@ async function convertSelectedDrawingsToTiles() {
     try { createdTiles[createdTiles.length - 1]?.object?.control({ releaseOthers: true }); } catch (e) { /* not critical */ }
   }
 
-  const kept = keepOriginal ? " Originals were kept." : " Originals were deleted.";
+  const kept = keepOriginal ? t("Convert.Kept") : t("Convert.Deleted");
   if (failed && !createdTiles.length) {
-    ui.notifications.error("Tile Combiner: Failed to convert drawing. Check console (F12).");
+    ui.notifications.error(t("Convert.Failed"));
   } else if (failed) {
-    ui.notifications.warn(`Tile Combiner: Created ${createdTiles.length} tile(s); ${failed} failed. Check console (F12).`);
+    ui.notifications.warn(t("Convert.SomeFailed", { count: createdTiles.length, failed }));
   } else if (merge) {
-    ui.notifications.info(`Tile Combiner: Merged ${drawings.length} drawings into one tile.${kept}`);
+    ui.notifications.info(t("Convert.DoneMerged", { count: drawings.length, kept }));
   } else {
-    ui.notifications.info(`Tile Combiner: Converted ${createdTiles.length} drawing(s) to tiles.${kept}`);
+    ui.notifications.info(t("Convert.Done", { count: createdTiles.length, kept }));
   }
 }
 
@@ -855,19 +858,19 @@ const THUMB_DIR = `modules/${MODULE_ID}/assets/thumbs`;
 
 // Seamless, original textures bundled with the module (see tools/generate_textures.py)
 const PATTERNS = [
-  ["grass", "Grass"],
-  ["sand", "Sand"],
-  ["dirt", "Dirt"],
-  ["mud", "Mud"],
-  ["snow", "Snow"],
-  ["rock", "Rock"],
-  ["rubble", "Rubble"],
-  ["gravel", "Gravel"],
-  ["cobblestone", "Cobblestone"],
-  ["cracked-earth", "Cracked Earth"],
-  ["wood-planks", "Wood Planks"],
-  ["water", "Water"],
-  ["lava", "Lava"]
+  ["grass", "TILECOMBINER.Pattern.Grass"],
+  ["sand", "TILECOMBINER.Pattern.Sand"],
+  ["dirt", "TILECOMBINER.Pattern.Dirt"],
+  ["mud", "TILECOMBINER.Pattern.Mud"],
+  ["snow", "TILECOMBINER.Pattern.Snow"],
+  ["rock", "TILECOMBINER.Pattern.Rock"],
+  ["rubble", "TILECOMBINER.Pattern.Rubble"],
+  ["gravel", "TILECOMBINER.Pattern.Gravel"],
+  ["cobblestone", "TILECOMBINER.Pattern.Cobblestone"],
+  ["cracked-earth", "TILECOMBINER.Pattern.CrackedEarth"],
+  ["wood-planks", "TILECOMBINER.Pattern.WoodPlanks"],
+  ["water", "TILECOMBINER.Pattern.Water"],
+  ["lava", "TILECOMBINER.Pattern.Lava"]
 ];
 
 const QUICK_EDIT_DEFAULTS = {
@@ -982,60 +985,60 @@ function escapeAttr(value) {
 
 function quickEditContent(v) {
   const sel = (a, b) => (a === b ? " selected" : "");
-  const patterns = PATTERNS.map(([id, label]) => `
+  const patterns = PATTERNS.map(([id, labelKey]) => { const label = game.i18n.localize(labelKey); return `
     <label class="tc-tex" title="${label}" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:12px;text-align:center">
       <input type="radio" name="texture" value="${id}"${v.texture === id ? " checked" : ""} style="position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none">
       <img src="${THUMB_DIR}/${id}.webp" alt="${label}" style="width:100%;aspect-ratio:1;object-fit:cover">
       <span>${label}</span>
-    </label>`).join("");
+    </label>`; }).join("");
 
   return `
   <div class="tc-qe" style="max-height:min(65vh,620px);overflow-y:auto;overflow-x:hidden;padding-right:6px">
   <fieldset>
-    <legend>Lines</legend>
+    <legend>${t("QE.Lines")}</legend>
     <div class="form-group">
-      <label>Lines</label>
+      <label>${t("QE.Lines")}</label>
       <div class="form-fields">
         <select name="lineMode">
-          <option value="none"${sel(v.lineMode, "none")}>No change</option>
-          <option value="remove"${sel(v.lineMode, "remove")}>Remove lines</option>
-          <option value="set"${sel(v.lineMode, "set")}>Set line...</option>
+          <option value="none"${sel(v.lineMode, "none")}>${t("QE.NoChange")}</option>
+          <option value="remove"${sel(v.lineMode, "remove")}>${t("QE.RemoveLines")}</option>
+          <option value="set"${sel(v.lineMode, "set")}>${t("QE.SetLine")}</option>
         </select>
       </div>
     </div>
     <div class="form-group" data-show="lineMode=set">
-      <label>Line</label>
+      <label>${t("QE.Line")}</label>
       <div class="tc-row-inputs">
-        <input type="number" name="lineWidth" min="1" max="100" step="1" value="${v.lineWidth}" title="Width">
-        <input type="color" name="lineColor" value="${v.lineColor}" title="Color">
-        <input type="range" name="lineAlpha" min="0" max="1" step="0.05" value="${v.lineAlpha}" title="Opacity">
+        <input type="number" name="lineWidth" min="1" max="100" step="1" value="${v.lineWidth}" title="${t("QE.Width")}">
+        <input type="color" name="lineColor" value="${v.lineColor}" title="${t("QE.Color")}">
+        <input type="range" name="lineAlpha" min="0" max="1" step="0.05" value="${v.lineAlpha}" title="${t("QE.Opacity")}">
         <span class="tc-range-value" data-for="lineAlpha"></span>
       </div>
     </div>
   </fieldset>
 
   <fieldset>
-    <legend>Fill</legend>
+    <legend>${t("QE.Fill")}</legend>
     <div class="form-group">
-      <label>Fill</label>
+      <label>${t("QE.Fill")}</label>
       <div class="form-fields">
         <select name="fillMode">
-          <option value="none"${sel(v.fillMode, "none")}>No change</option>
-          <option value="empty"${sel(v.fillMode, "empty")}>No fill</option>
-          <option value="solid"${sel(v.fillMode, "solid")}>Solid color</option>
-          <option value="pattern"${sel(v.fillMode, "pattern")}>Pattern</option>
+          <option value="none"${sel(v.fillMode, "none")}>${t("QE.NoChange")}</option>
+          <option value="empty"${sel(v.fillMode, "empty")}>${t("QE.NoFill")}</option>
+          <option value="solid"${sel(v.fillMode, "solid")}>${t("QE.Solid")}</option>
+          <option value="pattern"${sel(v.fillMode, "pattern")}>${t("QE.Pattern")}</option>
         </select>
       </div>
     </div>
     <div class="form-group" data-show="fillMode=solid,pattern">
-      <label>Opacity</label>
+      <label>${t("QE.Opacity")}</label>
       <div class="tc-row-inputs">
         <input type="range" name="fillAlpha" min="0" max="1" step="0.05" value="${v.fillAlpha}">
         <span class="tc-range-value" data-for="fillAlpha"></span>
       </div>
     </div>
     <div class="form-group" data-show="fillMode=solid">
-      <label>Color</label>
+      <label>${t("QE.Color")}</label>
       <div class="tc-row-inputs">
         <input type="color" name="fillColor" value="${v.fillColor}">
       </div>
@@ -1043,44 +1046,44 @@ function quickEditContent(v) {
     <div data-show="fillMode=pattern">
       <div class="tc-textures" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0">${patterns}</div>
       <div class="form-group">
-        <label>Custom image</label>
+        <label>${t("QE.CustomImage")}</label>
         <div class="tc-row-inputs">
-          <input type="text" name="customTexture" value="${v.customTexture}" placeholder="Optional: path to your own image">
-          <button type="button" data-action="browse" title="Browse files"><i class="fa-solid fa-file-import"></i></button>
+          <input type="text" name="customTexture" value="${v.customTexture}" placeholder="${t("QE.CustomPlaceholder")}">
+          <button type="button" data-action="browse" title="${t("QE.Browse")}"><i class="fa-solid fa-file-import"></i></button>
         </div>
       </div>
       <div class="form-group">
-        <label>Tint</label>
+        <label>${t("QE.Tint")}</label>
         <div class="tc-row-inputs">
-          <input type="color" name="tintColor" value="${v.tintColor}" title="White = no tint">
-          <span class="hint">White keeps the pattern's own colors.</span>
+          <input type="color" name="tintColor" value="${v.tintColor}" title="${t("QE.TintTitle")}">
+          <span class="hint">${t("QE.TintHint")}</span>
         </div>
       </div>
     </div>
   </fieldset>
 
   <fieldset>
-    <legend>Text</legend>
+    <legend>${t("QE.Text")}</legend>
     <div class="form-group">
-      <label>Text</label>
+      <label>${t("QE.Text")}</label>
       <div class="form-fields">
         <select name="textMode">
-          <option value="none"${sel(v.textMode, "none")}>No change</option>
-          <option value="remove"${sel(v.textMode, "remove")}>Remove text</option>
-          <option value="set"${sel(v.textMode, "set")}>Set text...</option>
+          <option value="none"${sel(v.textMode, "none")}>${t("QE.NoChange")}</option>
+          <option value="remove"${sel(v.textMode, "remove")}>${t("QE.RemoveText")}</option>
+          <option value="set"${sel(v.textMode, "set")}>${t("QE.SetText")}</option>
         </select>
       </div>
     </div>
     <div data-show="textMode=set">
       <div class="form-group">
-        <label>Label</label>
+        <label>${t("QE.Label")}</label>
         <div class="form-fields"><input type="text" name="text" value="${escapeAttr(v.text)}"></div>
       </div>
       <div class="form-group">
-        <label>Font</label>
+        <label>${t("QE.Font")}</label>
         <div class="tc-row-inputs">
-          <input type="number" name="fontSize" min="8" max="256" step="1" value="${v.fontSize}" title="Font size">
-          <input type="color" name="textColor" value="${v.textColor}" title="Text color">
+          <input type="number" name="fontSize" min="8" max="256" step="1" value="${v.fontSize}" title="${t("QE.FontSize")}">
+          <input type="color" name="textColor" value="${v.textColor}" title="${t("QE.TextColor")}">
         </div>
       </div>
     </div>
@@ -1204,7 +1207,7 @@ function promptQuickEdit(values, title) {
       id: "tile-combiner-quick-edit",
       tag: "form",
       classes: ["tc-quick-edit"],
-      window: { title: "Quick Edit Drawing", resizable: false },
+      window: { title: "TILECOMBINER.QE.Title", resizable: false },
       position: { width: 520 },
       actions: {
         apply: QuickEditWindow.onApply,
@@ -1221,8 +1224,8 @@ function promptQuickEdit(values, title) {
     async _renderHTML() {
       return quickEditContent(this.values) + `
         <footer class="form-footer" style="display:flex;gap:8px;margin-top:8px">
-          <button type="button" data-action="apply" style="flex:1"><i class="fa-solid fa-check"></i> Apply</button>
-          <button type="button" data-action="cancel" style="flex:1"><i class="fa-solid fa-xmark"></i> Cancel</button>
+          <button type="button" data-action="apply" style="flex:1"><i class="fa-solid fa-check"></i> ${t("QE.Apply")}</button>
+          <button type="button" data-action="cancel" style="flex:1"><i class="fa-solid fa-xmark"></i> ${t("QE.Cancel")}</button>
         </footer>
         <p class="hint" style="margin:6px 0 0;text-align:right;opacity:.6">Tile Combiner v${game.modules.get(MODULE_ID)?.version ?? ""}</p>`;
     }
@@ -1268,7 +1271,7 @@ async function quickEditSelectedDrawings() {
   const drawings = canvas.drawings.placeables.filter(d => d.controlled);
 
   if (drawings.length < 1) {
-    ui.notifications.warn("Tile Combiner: Please select at least 1 drawing on the canvas to edit.");
+    ui.notifications.warn(t("QE.NeedOne"));
     return;
   }
 
@@ -1280,7 +1283,7 @@ async function quickEditSelectedDrawings() {
 
   const choice = await promptQuickEdit(
     last,
-    drawings.length > 1 ? `Quick Edit ${drawings.length} Drawings` : "Quick Edit Drawing"
+    drawings.length > 1 ? t("QE.TitleMany", { count: drawings.length }) : t("QE.Title")
   );
   if (!choice || typeof choice !== "object") return;
 
@@ -1288,17 +1291,17 @@ async function quickEditSelectedDrawings() {
 
   const patch = buildDrawingUpdate(choice);
   if (!Object.keys(patch).length) {
-    ui.notifications.info("Tile Combiner: Nothing to change.");
+    ui.notifications.info(t("QE.Nothing"));
     return;
   }
 
   try {
     const updates = drawings.map(d => ({ _id: d.id, ...patch }));
     await canvas.scene.updateEmbeddedDocuments("Drawing", updates);
-    ui.notifications.info(`Tile Combiner: Updated ${updates.length} drawing(s).`);
+    ui.notifications.info(t("QE.Done", { count: updates.length }));
   } catch (err) {
     console.error("Tile Combiner: quick edit failed", err);
-    ui.notifications.error("Tile Combiner: Could not update drawings. Check console (F12).");
+    ui.notifications.error(t("QE.Failed"));
   }
 }
 

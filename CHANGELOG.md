@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- All the text is now in a language file (`lang/en.json`), so Tile Combiner can be translated. Nothing looks different in English.
+
 ## 1.1.1
 
 - Fixed for Foundry 14, which keeps a tile's position at its centre: **Combine Selected Tiles** cut the tiles off and made the combined tile the wrong size, and combined tiles and tiles made from drawings were placed off by half their size. They now line up with what they were made from.

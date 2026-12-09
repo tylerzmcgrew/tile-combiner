@@ -30,7 +30,7 @@ jobs:
           cat module.json
 
       - name: Build tile-combiner.zip
-        run: zip -r tile-combiner.zip module.json scripts assets README.md LICENSE CHANGELOG.md
+        run: zip -r tile-combiner.zip module.json scripts assets lang README.md LICENSE CHANGELOG.md
 
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
