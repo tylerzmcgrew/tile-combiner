@@ -2,7 +2,7 @@
   "id": "tile-combiner",
   "title": "Tile Combiner",
   "description": "Merges selected scene tiles into one image tile (keeping or deleting the originals), baking in Token Magic FX filter results. Converts or merges drawings into tiles, and quick-edits drawing lines, fills (with bundled seamless patterns) and text. Built for Foundry VTT V14.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "authors": [
     {
       "name": "Tyler McGrew",
@@ -27,7 +27,7 @@
   },
   "url": "https://github.com/tylerzmcgrew/tile-combiner",
   "manifest": "https://github.com/tylerzmcgrew/tile-combiner/releases/latest/download/module.json",
-  "download": "https://github.com/tylerzmcgrew/tile-combiner/releases/download/v1.1.0/tile-combiner.zip",
+  "download": "https://github.com/tylerzmcgrew/tile-combiner/releases/download/v1.1.1/tile-combiner.zip",
   "bugs": "https://github.com/tylerzmcgrew/tile-combiner/issues",
   "changelog": "https://github.com/tylerzmcgrew/tile-combiner/blob/main/CHANGELOG.md",
   "license": "https://github.com/tylerzmcgrew/tile-combiner/blob/main/LICENSE"

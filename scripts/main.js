@@ -5,7 +5,7 @@ const MODULE_ID = "tile-combiner";
 /* ------------------------------------------------------------------ */
 
 Hooks.once("init", () => {
-  console.log("Tile Combiner v1.1.0 | Initializing");
+  console.log("Tile Combiner v1.1.1 | Initializing");
 
   game.settings.register(MODULE_ID, "resolutionScale", {
     name: "Export Resolution Scale",
