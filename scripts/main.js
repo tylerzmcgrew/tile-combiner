@@ -8,7 +8,7 @@ const t = (k, data) => (data ? game.i18n.format(`TILECOMBINER.${k}`, data) : gam
 /* ------------------------------------------------------------------ */
 
 Hooks.once("init", () => {
-  console.log("Tile Combiner v1.1.1 | Initializing");
+  console.log("Tile Combiner v1.1.2 | Initializing");
 
   game.settings.register(MODULE_ID, "resolutionScale", {
     name: "TILECOMBINER.Settings.Scale.Name",

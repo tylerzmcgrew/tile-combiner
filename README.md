@@ -1,6 +1,6 @@
 # Tile Combiner
 
-**Version 1.1.1** · Foundry VTT V14 (verified 14.371)
+**Version 1.1.2** · Foundry VTT V14 (verified 14.371)
 
 A Foundry VTT module that merges several selected tiles into **one** image tile. The result is baked from what the tiles actually look like on the canvas, so visual effects from [Token Magic FX](https://foundryvtt.com/packages/tokenmagic) filters (for example the Bailey Wiki "Replace Color" and "Random Overlay Terrain" macros) are kept in the new image. The new tile carries no filters itself.
 

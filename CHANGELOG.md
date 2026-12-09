@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.2
 
 - All the text is now in a language file (`lang/en.json`), so Tile Combiner can be translated. Nothing looks different in English.
 
